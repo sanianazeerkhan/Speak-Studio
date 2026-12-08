@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speak Studio</title>
+<meta name="claude:search" content="A single landing page that picks a random speaking topic with a spinning drum, like an iPhone date picker or a lottery wheel. Press Spin or flick the wheel, it slows down and lands on a short phrase from Pakistan fintech, global fintech, design thinking and UX, leadership, communication or personal growth. Deep teal stage with a large 3D scroll wheel, colour-coded themes and a result card with an optional angle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: focused, a little playful — a practice tool with a lottery moment, not a marketing page.
+   IDEA: an iPhone picker drum turned into a lottery wheel; spin it and the topic that stops in the window wins.
+   PICTURE: a large 3D drum of colour-coded phrases with a lit selection window and pointer.
+   COLOUR and TYPE: deep teal stage #0b3b3f, ivory drum, six theme inks; Libre Caslon for phrases, Inter for UI.
+   LAYOUT: left title, spin button and winning card; right the drum; theme tiles below. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1214);--ink:light-dark(#13171a,#e9eff0);--mute:light-dark(#5a646b,#97a6aa);--line:light-dark(#dfe5e7,#24363a);--stage:light-dark(#0b3b3f,#082629)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px}
+button:focus-visible,.drum:focus-visible{outline:3px solid #7fd6cf;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--stage);color:#eaf4f3;position:relative;overflow:hidden}
+.hgrid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:'intro drum' 'ctrl drum';gap:0 clamp(24px,4vw,64px);align-items:center}.intro{grid-area:intro;align-self:end}.ctrl{grid-area:ctrl;align-self:start}.drumwrap{grid-area:drum}
+.brand{font-size:15px;font-weight:600;color:#9fd9d3;display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.brand i{width:10px;height:10px;border-radius:50%;background:#2bb3a3;box-shadow:0 0 0 4px rgba(43,179,163,.25)}
+h1{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:clamp(36px,5.2vw,52px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+.lede{font-size:17px;color:#bcd6d3;margin:0 0 22px;max-width:38ch}@media(max-width:860px){.lede{margin:0}}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.spin{background:#fff;color:#0b3b3f;border:0;padding:0 34px;font-weight:700;font-size:18px;min-height:56px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.3),inset 0 -3px 0 #cfe3e1}
+.spin:disabled{opacity:.7;cursor:default}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,.35);color:#eaf4f3;padding:0 16px;font-weight:600;border-radius:99px}
+.ghost[aria-pressed=false]{opacity:.7}
+.win{margin-top:24px;background:#fff;color:#13171a;border-radius:18px;padding:20px 22px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.win::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--c,#2bb3a3)}
+.win.show{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.94);opacity:.2}to{transform:none;opacity:1}}
+.wtag{font-size:14px;font-weight:700;color:var(--c);display:flex;align-items:center;gap:8px}
+.wtag svg{width:22px;height:22px;flex:none}
+#wPhrase{font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(28px,3.6vw,40px);line-height:1.1;margin:6px 0 0;text-wrap:balance}
+#wAngle{margin:10px 0 0;font-size:16px;color:#4d585e}
+.wfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.mini{background:transparent;border:1px solid #d5dcdf;color:#13171a;padding:0 14px;font-size:14px;font-weight:600;min-height:40px;border-radius:10px}
+.waiting #wPhrase{color:#8a959b}
+</style>
+<style>
+.drumwrap{position:relative;height:clamp(380px,44vw,470px);display:flex;align-items:center}
+.drum{position:relative;width:100%;height:100%;border-radius:28px;background:#f7f5ef;overflow:hidden;perspective:900px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 30px 70px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
+.drum.drag{cursor:grabbing}
+.drum::before,.drum::after{content:"";position:absolute;left:0;right:0;height:38%;z-index:3;pointer-events:none}
+.drum::before{top:0;background:linear-gradient(#0b3b3f 0%,rgba(11,59,63,.55) 35%,rgba(247,245,239,0))}
+.drum::after{bottom:0;background:linear-gradient(0deg,#0b3b3f 0%,rgba(11,59,63,.55) 35%,rgba(247,245,239,0))}
+.window{position:absolute;left:14px;right:14px;top:50%;height:68px;transform:translateY(-50%);border-radius:14px;background:rgba(255,255,255,.9);box-shadow:0 0 0 2px var(--wc,#2bb3a3),0 8px 24px rgba(0,0,0,.12);z-index:1;transition:box-shadow .3s}
+.drum.won .window{box-shadow:0 0 0 3px var(--wc),0 0 0 9px color-mix(in srgb,var(--wc) 25%,transparent),0 8px 24px rgba(0,0,0,.15)}
+.ptr{position:absolute;top:50%;width:0;height:0;border:14px solid transparent;transform:translateY(-50%);z-index:5}
+.ptr.l{left:-2px;border-left:18px solid #fff;filter:drop-shadow(2px 0 3px rgba(0,0,0,.3))}
+.ptr.r{right:-2px;border-right:18px solid #fff;filter:drop-shadow(-2px 0 3px rgba(0,0,0,.3))}
+.items{position:absolute;inset:0;transform-style:preserve-3d;z-index:2}
+.it{position:absolute;left:30px;right:30px;top:50%;height:60px;margin-top:-30px;display:flex;align-items:center;gap:12px;backface-visibility:hidden;font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(19px,2.2vw,24px);color:#2a3236;white-space:nowrap;overflow:hidden}
+.it b{width:12px;height:12px;border-radius:4px;flex:none}
+.it span{overflow:hidden;text-overflow:ellipsis}
+.it small{margin-left:auto;font:600 12px Inter,sans-serif;color:#8a959b;flex:none}
+.it.c{color:#0f1417;font-weight:700}
+.it.c small{color:var(--ic)}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr;grid-template-areas:'intro' 'drum' 'ctrl';gap:20px}.drumwrap{height:380px}}
+@media(max-width:480px){.it small{display:none}.it{left:24px;right:24px}}
+</style>
+<section class="band hero">
+  <div class="wrap hgrid">
+    <div class="intro">
+      <div class="brand"><i></i>Speak Studio</div>
+      <h1>Spin it. Speak on it.</h1>
+      <p class="lede">Spin the wheel or flick it yourself. Wherever it stops is your topic: fintech in Pakistan and the world, design thinking, leadership, communication and growth.</p>
+    </div>
+    <div class="ctrl">
+      <div class="acts">
+        <button class="spin" id="spin">Spin</button>
+        <button class="ghost" id="same">Spin this theme only</button>
+        <button class="ghost" id="snd" aria-pressed="true">Sound on</button>
+      </div>
+      <div class="win waiting" id="win">
+        <div class="wtag" id="wTag">Your topic</div>
+        <p id="wPhrase">Waiting for the first spin…</p>
+        <p id="wAngle" hidden></p>
+        <div class="wfoot" id="wFoot" hidden><button class="mini" id="angBtn">Need an angle?</button><button class="mini" id="copy">Copy</button></div>
+      </div>
+    </div>
+    <div class="drumwrap">
+      <span class="ptr l"></span><span class="ptr r"></span>
+      <div class="drum" id="drum" tabindex="0" role="listbox" aria-label="Topic wheel. Drag or use arrow keys to turn it.">
+        <div class="window"></div>
+        <div class="items" id="items"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:18px;padding:20px 18px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 14px;align-items:start;background:var(--bg);transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.tile:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.tile svg{width:44px;height:44px}
+.tile h3{margin:0;font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:21px;line-height:1.15}
+.tile p{margin:0;font-size:14px;color:var(--mute)}
+.tile .on{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--c);margin-top:4px}
+.tile .on::before{content:"";width:18px;height:18px;border-radius:5px;border:2px solid var(--c);display:inline-block}
+.tile[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.tile[aria-pressed=true] .on::before{background:var(--c);box-shadow:inset 0 0 0 3px var(--bg)}
+.tile[aria-pressed=false]{opacity:.55}
+h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:clamp(26px,3.2vw,34px);line-height:1.1;margin:0}
+.sub{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.sub button{background:transparent;border:1px solid var(--line);padding:0 16px;font-weight:600}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}}
+</style>
+<section class="band"><div class="wrap">
+  <div class="sub"><div><h2>What goes on the wheel</h2><p style="margin:6px 0 0;color:var(--mute)">Tap a theme to add it to the wheel or take it off.</p></div>
+  <button id="allOn">Put all on the wheel</button></div>
+  <div class="tiles" id="tiles"></div>
+</div></section>
+
+<footer class="band" style="border-top:1px solid var(--line);padding-block:22px;font-size:14px;color:var(--mute)"><div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+  <span>Speak Studio · a personal practice wheel</span><span id="foot"></span>
+</div></footer>
+
+<script>
+{
+const I={
+pk:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="4" width="22" height="40" rx="4"/><rect x="18" y="12" width="12" height="12" rx="1"/><path d="M21 15h2v2h-2zM25 19h2v2h-2z"/><path d="M21 36h6"/></svg>',
+gl:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="19"/><path d="M5 24h38M24 5c6 6 6 32 0 38M24 5c-6 6-6 32 0 38"/></svg>',
+ux:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6a12 12 0 0 0-7 21.7V33h14v-5.3A12 12 0 0 0 24 6z"/><path d="M19 39h10M21 44h6"/></svg>',
+lead:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M30 18l-4 10-10 4 4-10z"/></svg>',
+com:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h24a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H18l-8 6v-6H8a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z"/><path d="M40 18h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2v5l-6-5h-8"/></svg>',
+grow:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 42h10V32h10V22h10V12h6"/><path d="M36 6l6 6-6 6"/></svg>'};
+
+const TH=[
+{k:'pk',n:'Fintech · Pakistan',s:'Pakistan',c:'#0f8f83',d:'Raast, cashless Pakistan, digital banks, wallets, inclusion and trust at home.',t:`
+Raast|Pakistan’s instant payment system. What does it change for an ordinary person?
+Raast QR at the corner shop|Why would a shopkeeper in Karachi accept QR payments, or refuse them?
+Cashless Pakistan|Can Pakistan really go cashless? Name the biggest thing standing in the way.
+Digital-only banks|SBP has approved new digital banks. Will people trust a bank with no branch?
+Government payments go digital|Salaries, pensions and fees moving to Raast. Who gains and who gets left behind?
+Mobile wallets|What made wallets like Easypaisa and JazzCash stick when banks struggled?
+Branchless banking|How did shops and agents become bank branches?
+Women and money|Why is the gender gap in account ownership so wide, and what can design do?
+Remittances|How should sending money home from abroad work today?
+Freelancer payouts|Pakistan’s freelancers and the struggle to get paid from abroad.
+Crypto regulation|PVARA and the Virtual Assets Act 2026: opportunity, risk, or both?
+Scam calls and fraud|When a customer is tricked, who should carry the loss: user, bank or app?
+Digital identity|How does NADRA’s national ID make digital onboarding possible?
+Cash under the mattress|Why do many people still keep cash at home?
+Islamic fintech|Can fintech serve Shariah-compliant finance at scale?
+First-time smartphone users|Designing for people new to apps or not comfortable in English.
+SME credit|How could a small business get a loan without collateral?
+The informal economy|What does digital money mean where so much is undocumented?
+Digitisation and tax|Does fear of the tax net slow down digital payments?
+Karachi as a fintech hub|What would it take for Karachi to lead fintech in the region?`},
+{k:'gl',n:'Fintech · Global',s:'Global',c:'#2a6fdb',d:'How the world is moving: stablecoins, AI, open banking and instant rails.',t:`
+Stablecoins|The future of payments, or crypto in a suit?
+Open banking|Who should own your financial data: you or your bank?
+Agentic payments|Would you let an AI agent spend money on your behalf?
+UPI|What did India’s UPI get right that the rest of the world copies?
+Pix|How did Brazil’s central-bank payment system win a whole country?
+M-Pesa|How did Kenya leapfrog traditional banking?
+Real-time payments|When money moves instantly, what new risks appear?
+Buy Now, Pay Later|Helpful tool or debt trap? Pick a side.
+Embedded finance|Banking inside apps that aren’t banks. Good or dangerous?
+Neobanks|What do Revolut, Nubank and Monzo do that old banks can’t?
+CBDCs|Should central banks issue their own digital currency?
+Tokenisation|Turning real-world assets into digital tokens: hype or real shift?
+AI in lending|Should an algorithm decide who gets a loan?
+Super apps|One app for everything, like WeChat or Grab. Would it work here?
+Cross-border payments|Why is sending money abroad still slow and expensive?
+Regulation vs innovation|Where should regulators draw the line?
+Deepfake fraud|Voice clones and fake videos are targeting banks. How do we defend trust?
+Green finance|Can fintech help pay for climate action?
+Fintech after the winter|What did the funding downturn teach fintech companies?
+Financial wellbeing|Should an app help you spend less, even if it hurts its revenue?`},
+{k:'ux',n:'Design thinking & UX',s:'Design',c:'#c43d55',d:'Behaviour, bias, research and designing money experiences people trust.',t:`
+Negativity bias|Why does one bad experience outweigh ten good ones?
+Loss aversion|Why losing Rs 1,000 hurts more than gaining it feels good, and how apps use that.
+Empathy|Buzzword or real practice? What does it look like on a Tuesday afternoon?
+Cognitive load|How much is too much on one finance screen?
+Good friction|When should a money app deliberately slow you down?
+Dark patterns|Name one in fintech and explain why it causes harm.
+Trust signals|What makes a screen feel safe enough to enter your PIN?
+Mental models|How do people think money moves, and why does it matter?
+Default effect|How do defaults quietly shape people’s financial decisions?
+Anchoring|How the first number you see changes every number after it.
+Choice overload|Why fewer options often lead to better decisions.
+Hick’s law|More choices, slower decisions. Where have you seen this?
+Jobs to be done|What job is someone really hiring a banking app to do?
+Problem framing|How you frame a problem decides which solutions you find.
+User interviews|How do you get honest answers about money?
+Accessibility|Who gets locked out of digital finance, and why?
+Onboarding|The first five minutes decide whether users stay.
+Microcopy|How small words on buttons build or break trust.
+Error messages|What makes a good one? Rewrite a bad one out loud.
+Prototyping|Why test something rough before building it properly?`},
+{k:'lead',n:'Leadership',s:'Leadership',c:'#4b46c7',d:'Influence, decisions, trust and leading with or without a title.',t:`
+Psychological safety|What makes people speak up in a team?
+Ownership|What does it mean to own an outcome, not just a task?
+Leading without a title|How do you lead when nobody reports to you?
+Decision-making|How do you decide when the data is incomplete?
+Delegation|Why is letting go so hard, and why is it necessary?
+Giving feedback|How do you tell someone their work isn’t good enough?
+Receiving feedback|How do you take criticism without getting defensive?
+Saying no|How do you refuse a stakeholder and keep the relationship?
+Accountability|What does owning a mistake look like in practice?
+Influence|How do you change minds without authority?
+Vision|Can you lead without a clear picture of where you’re going?
+Conflict|Is conflict in a team a problem or a sign of health?
+Leading through change|How do you keep people steady when everything shifts?
+Trust|How do you build it in a team you just joined?
+Emotional intelligence|Is it more important than technical skill for a leader?
+Stakeholders|Engineering, compliance and business want different things. Now what?
+Mentorship|What makes a good mentor, and have you had one?
+Leading by example|What do people copy from their leaders without being told?
+Liked or respected|Which matters more for a leader? Defend it.
+Hard conversations|Why do we avoid them, and what does it cost?
+Leadership in the digital era|Remote teams, AI tools and constant change. What does a leader need now that they didn’t ten years ago?`},
+{k:'com',n:'Communication',s:'Communication',c:'#d06514',d:'Clarity, persuasion, storytelling, presence and difficult conversations.',t:`
+Storytelling|Why do stories persuade better than facts?
+First impressions|What do people decide about you in the first ten seconds?
+Active listening|What does real listening look like?
+Body language|What does your posture say before you speak?
+The power of the pause|Why silence makes you sound more confident.
+Clarity over cleverness|Why simple beats impressive.
+Persuasion|How do you change someone’s mind?
+Elevator pitch|Introduce yourself and your work in 30 seconds.
+Explain it simply|Pick something complex from your work and explain it to a child.
+Small talk|Is small talk pointless, or the start of every relationship?
+Handling tough questions|What do you do when you don’t know the answer?
+Presenting numbers|How do you make data mean something to people?
+Tone of voice|How you say it versus what you say.
+Eye contact|Why does it build trust, and how much is too much?
+Disagreeing respectfully|How do you push back without making it personal?
+Negotiation|What makes a good negotiator?
+Your online presence|What does your LinkedIn say about you right now?
+Delivering bad news|How do you share bad news without losing trust?
+Humour|Does humour help or hurt in professional settings?
+Asking good questions|Why do the best communicators ask more than they tell?`},
+{k:'grow',n:'Personal growth',s:'Growth',c:'#3e8a50',d:'Career change, discipline, learning, resilience and building yourself up.',t:`
+Career change|What did moving from banking to design teach you?
+Discipline|What does it look like on a day when motivation is gone?
+Consistency|Why small daily effort beats occasional big effort.
+Comfort zone|Talk about a time you stepped out of it.
+Growth mindset|Can you really train yourself to see failure as learning?
+Failure|A failure that turned out to be useful.
+Habits|A habit you are building right now, and why.
+Deep work|How do you focus in a world full of distractions?
+Learning in public|Should you share your work before it’s ready?
+Self-belief|Where does it come from: results, or before results?
+Patience|How long should you give something before judging it?
+Curiosity|How has curiosity shaped your path?
+Resilience|What helps you bounce back after a setback?
+Reinvention|Is it ever too late to start again?
+Mentors|Who shaped the way you think?
+Networking|Is networking about who you know or how you help?
+Personal brand|What do you want to be known for in three years?
+Time|Where does your time actually go?
+Focus|What did you say no to this month?
+Growth over comfort|What does that mean in your daily life?`}];
+TH.forEach(t=>t.t=t.t.trim().split('\n').map(l=>{const[p,a]=l.split('|');return{p:p.trim(),a:(a||'').trim(),th:t,id:t.k+':'+p.trim()}}));
+
+const K='speakStudio.v3';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let st={on:TH.map(t=>t.k),seen:{},sound:true};
+try{const s=JSON.parse(localStorage.getItem(K));if(s&&Array.isArray(s.on))st=Object.assign(st,s);st.on=st.on.filter(k=>TH.some(t=>t.k===k));if(!st.on.length)st.on=TH.map(t=>t.k)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const mod=(n,m)=>((n%m)+m)%m;
+
+/* ---- wheel list ---- */
+let L=[];
+function build(){
+  const all=[];TH.filter(t=>st.on.includes(t.k)).forEach(t=>all.push(...t.t));
+  for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]]}
+  L=all;
+}
+
+/* ---- drum rendering ---- */
+const H=60,STEP=16,R=Math.round(H/2/Math.tan(STEP/2*Math.PI/180)),VIS=11;
+const items=$('items'),drum=$('drum');
+const nodes=[];for(let i=0;i<VIS;i++){const d=document.createElement('div');d.className='it';d.innerHTML='<b></b><span></span><small></small>';items.appendChild(d);nodes.push({el:d,b:d.children[0],sp:d.children[1],sm:d.children[2],idx:null})}
+let pos=0;
+function render(){
+  const base=Math.round(pos);
+  nodes.forEach((n,k)=>{
+    const i=base+k-Math.floor(VIS/2),d=i-pos,ang=d*STEP;
+    const x=L[mod(i,L.length)];
+    if(n.idx!==i){n.idx=i;n.b.style.background=x.th.c;n.sp.textContent=x.p;n.sm.textContent=x.th.s;n.el.style.setProperty('--ic',x.th.c)}
+    n.el.style.transform=`translateZ(${-R}px) rotateX(${-ang}deg) translateZ(${R}px)`;
+    n.el.style.opacity=Math.abs(ang)>88?0:Math.max(.15,1-Math.abs(d)*.13);
+    n.el.classList.toggle('c',Math.abs(d)<.5);
+  });
+  const cur=L[mod(base,L.length)];drum.style.setProperty('--wc',cur.th.c);
+}
+
+/* ---- sound ---- */
+let ac=null,lastTick=-1,lastT=0;
+function tick(){if(!st.sound)return;const now=performance.now();if(now-lastT<28)return;lastT=now;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=1800;g.gain.setValueAtTime(.04,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.03);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.035)}catch(e){}}
+function ding(){if(!st.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[660,990].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;const t=ac.currentTime+i*.12;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.55)})}catch(e){}}
+function setPos(p){pos=p;const r=Math.round(pos);if(r!==lastTick){lastTick=r;tick()}render()}
+
+/* ---- animation ---- */
+let raf=null;
+const ease=t=>1-Math.pow(1-t,4);
+function animateTo(target,ms,done){cancelAnimationFrame(raf);const from=pos,t0=performance.now();
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce)ms=1;
+  const step=now=>{const t=Math.min(1,(now-t0)/ms);setPos(from+(target-from)*ease(t));if(t<1)raf=requestAnimationFrame(step);else{raf=null;done&&done()}};
+  raf=requestAnimationFrame(step)}
+let spinning=false;
+function landed(){spinning=false;$('spin').disabled=false;$('same').disabled=false;
+  const x=L[mod(Math.round(pos),L.length)];st.seen[x.id]=1;save();drum.classList.add('won');ding();show(x)}
+function spin(onlyK){
+  if(spinning)return;
+  if(onlyK){const keep=st.on;st.on=[onlyK];build();st.on=keep}else build();
+  lastTick=Math.round(pos);
+  const unseen=L.map((x,i)=>i).filter(i=>!L[i].seen&&!st.seen[L[i].id]);
+  let pick;if(unseen.length)pick=unseen[Math.floor(Math.random()*unseen.length)];
+  else{L.forEach(x=>delete st.seen[x.id]);pick=Math.floor(Math.random()*L.length)}
+  const base=Math.round(pos),laps=3+Math.floor(Math.random()*2);
+  let target=base+laps*L.length+mod(pick-mod(base,L.length),L.length);
+  if(target-base<60)target+=L.length;
+  spinning=true;$('spin').disabled=true;$('same').disabled=true;drum.classList.remove('won');
+  $('win').classList.add('waiting');$('wPhrase').textContent='Spinning…';$('wAngle').hidden=true;$('wFoot').hidden=true;$('wTag').textContent='Your topic';
+  nodes.forEach(n=>n.idx=null);
+  animateTo(target,4200+Math.random()*900,landed);
+}
+let cur=null;
+function show(x){cur=x;const w=$('win');w.classList.remove('waiting','show');void w.offsetWidth;w.classList.add('show');w.style.setProperty('--c',x.th.c);
+  $('wTag').innerHTML=I[x.th.k]+esc(x.th.n);$('wPhrase').textContent=x.p;$('wAngle').textContent=x.a;$('wAngle').hidden=true;
+  $('angBtn').textContent='Need an angle?';$('wFoot').hidden=false;
+  const left=TH.filter(t=>st.on.includes(t.k)).reduce((a,t)=>a+t.t.filter(y=>!st.seen[y.id]).length,0);
+  $('foot').textContent=`${left} topics on the wheel you haven’t landed on yet`}
+
+/* ---- drag / flick ---- */
+let drag=null;
+drum.addEventListener('pointerdown',e=>{if(spinning)return;cancelAnimationFrame(raf);drum.setPointerCapture(e.pointerId);drum.classList.add('drag');drum.classList.remove('won');
+  drag={y:e.clientY,p:pos,hist:[{y:e.clientY,t:performance.now()}]}});
+drum.addEventListener('pointermove',e=>{if(!drag)return;setPos(drag.p-(e.clientY-drag.y)/H);drag.hist.push({y:e.clientY,t:performance.now()});if(drag.hist.length>6)drag.hist.shift()});
+function release(){if(!drag)return;drum.classList.remove('drag');const h=drag.hist,a=h[0],b=h[h.length-1],dt=Math.max(1,b.t-a.t);
+  const v=-(b.y-a.y)/H/dt;drag=null;
+  if(Math.abs(v)<.004){const moved=Math.abs(pos-Math.round(pos))>.02;animateTo(Math.round(pos),220,()=>{});return}
+  const dist=Math.max(-120,Math.min(120,v*900));const target=Math.round(pos+dist);
+  spinning=true;$('spin').disabled=true;$('same').disabled=true;
+  $('win').classList.add('waiting');$('wPhrase').textContent='Spinning…';$('wAngle').hidden=true;$('wFoot').hidden=true;$('wTag').textContent='Your topic';
+  animateTo(target,Math.min(4200,700+Math.abs(dist)*55),landed)}
+drum.addEventListener('pointerup',release);drum.addEventListener('pointercancel',release);
+let wt=null;drum.addEventListener('wheel',e=>{if(spinning)return;e.preventDefault();cancelAnimationFrame(raf);drum.classList.remove('won');setPos(pos+e.deltaY/H/2);clearTimeout(wt);
+  wt=setTimeout(()=>{spinning=true;animateTo(Math.round(pos),220,landed)},180)},{passive:false});
+drum.addEventListener('keydown',e=>{if(spinning)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();drum.classList.remove('won');spinning=true;animateTo(Math.round(pos)+(e.key==='ArrowDown'?1:-1),200,landed)}});
+
+/* ---- controls ---- */
+$('spin').onclick=()=>spin();
+$('same').onclick=()=>spin(cur?cur.th.k:null);
+$('snd').onclick=()=>{st.sound=!st.sound;save();syncSnd()};
+function syncSnd(){$('snd').setAttribute('aria-pressed',st.sound);$('snd').textContent=st.sound?'Sound on':'Sound off'}
+$('angBtn').onclick=()=>{const a=$('wAngle');a.hidden=!a.hidden;$('angBtn').textContent=a.hidden?'Need an angle?':'Hide angle'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cur.p);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Blocked'}setTimeout(()=>$('copy').textContent='Copy',1500)};
+
+function tiles(){$('tiles').innerHTML=TH.map(t=>`<button class="tile" style="--c:${t.c}" aria-pressed="${st.on.includes(t.k)}" data-k="${t.k}"><span style="color:${t.c};grid-row:span 3">${I[t.k]}</span><h3>${esc(t.n)}</h3><p>${esc(t.d)}</p><span class="on">${t.t.length} topics</span></button>`).join('');
+  const total=TH.filter(t=>st.on.includes(t.k)).reduce((a,t)=>a+t.t.length,0);$('foot').textContent=`${total} topics on the wheel`}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||spinning)return;const k=b.dataset.k;
+  st.on=st.on.includes(k)?st.on.filter(x=>x!==k):[...st.on,k];if(!st.on.length)st.on=[k];save();tiles();build();nodes.forEach(n=>n.idx=null);render()});
+$('allOn').onclick=()=>{if(spinning)return;st.on=TH.map(t=>t.k);save();tiles();build();nodes.forEach(n=>n.idx=null);render()};
+
+syncSnd();tiles();build();render();
+}
+</script>
+</body>
+</html>
